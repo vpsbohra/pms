@@ -23,22 +23,25 @@ class LeadKanbanController extends Controller
 
     public function index(Request $request)
     {
+        $labels = LeadStatus::labels();
+
+        // 1) Get a flat list ONCE (for the List view)
+        $allLeads = Lead::with(['techManager', 'leadCreatedBy:id,name'])
+            ->orderByDesc('created_at')
+            ->get(); // or ->paginate(25) if you want pagination
+
+        // 2) Make a grouped view from the same flat list (for Kanban)
+        $grouped = $allLeads->groupBy('status');
+
         $columns = [];
-        $labels  = LeadStatus::labels();
-
-        $leads = Lead::with('techManager', 'leadCreatedBy:id,name')
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->groupBy('status');
-
         foreach (LeadStatus::columns() as $status) {
             $columns[$status->value] = [
                 'label' => $labels[$status->value],
-                'items' => $leads->get($status->value, collect())->values(),
+                'items' => $grouped->get($status->value, collect())->values(),
             ];
         }
 
-        $techManagers = User::role('manager')
+        $tech_managers = User::role('manager')
             ->orderBy('name')
             ->get(['id', 'name']);
 
@@ -52,12 +55,20 @@ class LeadKanbanController extends Controller
             ->orderBy('name')
             ->get(['name']);
 
-        return view('kanban', compact('columns', 'techManagers', 'labels', 'portalOptions', 'profileOptions'));
+        return view('kanban', [
+            'columns'        => $columns,
+            'techManagers'   => $tech_managers,
+            'labels'         => $labels,
+            'portalOptions'  => $portalOptions,
+            'profileOptions' => $profileOptions,
+            'allLeads'       => $allLeads,
+        ]);
     }
+
 
     public function move(Request $request, Lead $lead)
     {
-        $allowedStatuses = array_map(fn ($s) => $s->value, LeadStatus::cases());
+        $allowedStatuses = array_map(fn($s) => $s->value, LeadStatus::cases());
         $to = (string) $request->input('to_status');   // we need this for conditional rules
 
         // Base rules
@@ -66,8 +77,9 @@ class LeadKanbanController extends Controller
             'remark'          => ['nullable', 'string', 'max:2000'],
             'tech_manager_id' => [
                 // REQUIRED only when moving to REQUIREMENT_GOT and the lead doesn't already have a manager
-                Rule::requiredIf(fn () => $to === LeadStatus::REQUIREMENT_GOT->value && empty($lead->tech_manager_id)),
-                'nullable', 'integer',
+                Rule::requiredIf(fn() => $to === LeadStatus::REQUIREMENT_GOT->value && empty($lead->tech_manager_id)),
+                'nullable',
+                'integer',
                 'exists:users,id',
                 // If provided, it must be a user who has the "manager" role
                 function ($attribute, $value, $fail) {
@@ -82,7 +94,7 @@ class LeadKanbanController extends Controller
 
         // Remark is required only for NOT_CONVERTED
         if ($to === LeadStatus::NOT_CONVERTED->value) {
-            $rules['remark'][ ] = 'required';
+            $rules['remark'][] = 'required';
         }
 
         $validated = $request->validate($rules);

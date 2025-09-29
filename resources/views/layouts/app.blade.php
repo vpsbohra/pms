@@ -89,6 +89,8 @@ document.addEventListener('DOMContentLoaded', function() {
     <script src="{{ asset('dashboard_assets/assets/js/jquery.cookie.js') }}" type="text/javascript"></script>
     <script src="{{ asset('dashboard_assets/assets/js/dashboard.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+    <script src="{{ asset('dashboard_assets/assets/js/kanban.js') }}"></script>
 </body>
 
 </html>

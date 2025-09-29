@@ -9,21 +9,21 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Routing\Controller;
 
-class LeadController extends controller
+class LeadController extends Controller
 {
-    
     public function __construct()
     {
         $this->middleware('permission:Read Lead')->only(['index','show']);
         $this->middleware('permission:Create Lead')->only(['create','store']);
         $this->middleware('permission:Edit Lead')->only(['edit','update']);
-        $this->middleware('permission:Delete Lead')->only(['destroy']);
+        $this->middleware('permission:Delete Lead')->only(['destroy','bulkDestroy']);
     }
 
     public function create()
     {
-        $portals = Portal::active()->orderBy('name')->pluck('name');
+        $portals  = Portal::active()->orderBy('name')->pluck('name');
         $profiles = FreelancerProfile::active()->orderBy('name')->pluck('name');
+
         return view('leads.create', compact('portals', 'profiles'));
     }
 
@@ -34,8 +34,8 @@ class LeadController extends controller
             'job_description' => ['nullable', 'string'],
             'client_name'     => ['required', 'string', 'max:255'],
             'portal'          => ['required', 'string', 'max:100'],
-            'profile'          => ['required', 'string', 'max:100'],
-            'type'            => ['required', Rule::in(Lead::allowedTypes())], // <-- radio
+            'profile'         => ['required', 'string', 'max:100'],
+            'type'            => ['required', Rule::in(Lead::allowedTypes())],
         ]);
 
         Lead::create([
@@ -44,43 +44,46 @@ class LeadController extends controller
             'created_by' => optional($request->user())->id,
         ]);
 
-        return redirect()->route('kanban.index')->with('success', 'Lead created.');
+        // Adjust this route name if your kanban route is different
+        return redirect()->route('kanban')->with('success', 'Lead created.');
     }
 
     public function show(Lead $lead)
     {
         $lead->load(['techManager:id,name', 'statusChanges.changer:id,name', 'leadCreatedBy:id,name']);
+
         $leadstatuschanges = $lead->statusChanges()
             ->with(['changer:id,name', 'lead:id'])
             ->orderBy('created_at', 'asc')
             ->get();
+
         return response()->json([
-            'ok' => true,
+            'ok'   => true,
             'lead' => [
-                'id' => $lead->id,
-                'job_title' => $lead->job_title,
-                'job_description' => $lead->job_description,
-                'client_name' => $lead->client_name,
-                'portal' => $lead->portal,
-                'profile' => $lead->profile,
-                'type' => $lead->type,
-                'status' => $lead->status,
-                'tech_manager_id' => $lead->tech_manager_id,
+                'id'                => $lead->id,
+                'job_title'         => $lead->job_title,
+                'job_description'   => $lead->job_description,
+                'client_name'       => $lead->client_name,
+                'portal'            => $lead->portal,
+                'profile'           => $lead->profile,
+                'type'              => $lead->type,
+                'status'            => $lead->status,
+                'tech_manager_id'   => $lead->tech_manager_id,
                 'tech_manager_name' => optional($lead->techManager)->name,
-                'status_changes' => $leadstatuschanges->map(function ($statusChange) {
+                'status_changes'    => $leadstatuschanges->map(function ($c) {
                     return [
-                        'from_status' => $statusChange->from_status,
-                        'to_status' => $statusChange->to_status,
-                        'remark' => $statusChange->remark,  // Accessing remark from LeadStatusChange
-                        'changed_by' => [
-                            'id' => $statusChange->changer->id,
-                            'name' => $statusChange->changer->name,
+                        'from_status' => $c->from_status,
+                        'to_status'   => $c->to_status,
+                        'remark'      => $c->remark,
+                        'changed_by'  => [
+                            'id'   => $c->changer->id ?? null,
+                            'name' => $c->changer->name ?? null,
                         ],
-                        'created_at' => $statusChange->created_at,
+                        'created_at'  => $c->created_at,
                     ];
-                }),
+                })->values(),
                 'created_by' => [
-                    'id' => optional($lead->leadCreatedBy)->id,
+                    'id'   => optional($lead->leadCreatedBy)->id,
                     'name' => optional($lead->leadCreatedBy)->name,
                 ],
             ],
@@ -94,33 +97,46 @@ class LeadController extends controller
             'job_description' => ['nullable', 'string'],
             'client_name'     => ['required', 'string', 'max:255'],
             'portal'          => ['required', 'string', 'max:100'],
-            'profile'          => ['required', 'string', 'max:100'],
+            'profile'         => ['required', 'string', 'max:100'],
             'type'            => ['required', Rule::in(Lead::allowedTypes())],
             'tech_manager_id' => ['nullable', 'integer', 'exists:users,id'],
         ]);
 
         $lead->update($data);
+        $lead->load('techManager:id,name');
 
-        if ($request->wantsJson()) {
-            $lead->load('techManager:id,name');
-            return response()->json([
-                'ok' => true,
-                'lead' => [
-                    'id' => $lead->id,
-                    'job_title' => $lead->job_title,
-                    'job_description' => $lead->job_description,
-                    'client_name' => $lead->client_name,
-                    'portal' => $lead->portal,
-                    'profile' => $lead->profile,
-                    'type' => $lead->type,
-                    'status' => $lead->status,
-                    'tech_manager_id' => $lead->tech_manager_id,
-                    'tech_manager_name' => optional($lead->techManager)->name,
-                ],
-                'message' => 'Lead updated',
-            ]);
+        return response()->json([
+            'ok'   => true,
+            'lead' => [
+                'id'                => $lead->id,
+                'job_title'         => $lead->job_title,
+                'job_description'   => $lead->job_description,
+                'client_name'       => $lead->client_name,
+                'portal'            => $lead->portal,
+                'profile'           => $lead->profile,
+                'type'              => $lead->type,
+                'status'            => $lead->status,
+                'tech_manager_id'   => $lead->tech_manager_id,
+                'tech_manager_name' => optional($lead->techManager)->name,
+            ],
+            'message' => 'Lead updated',
+        ]);
+    }
+
+    public function destroy(Lead $lead)
+    {
+        $lead->delete();
+        return response()->json(['ok' => true]);
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $ids = (array) $request->input('ids', []);
+        if (empty($ids)) {
+            return response()->json(['ok' => false, 'message' => 'No leads selected.'], 422);
         }
 
-        return back()->with('success', 'Lead updated');
+        Lead::whereIn('id', $ids)->delete();
+        return response()->json(['ok' => true, 'deleted' => $ids]);
     }
 }

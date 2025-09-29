@@ -38,20 +38,27 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/leads/{lead}/move', [LeadKanbanController::class, 'move'])->name('leads.move');
 
     // Minimal create/store for the "New Lead" button
+        // plus bulk:
+    Route::delete('/leads/bulk-destroy', [LeadController::class, 'bulkDestroy'])
+        ->name('leads.bulk-destroy');
     Route::get('/leads/create', [LeadController::class, 'create'])->name('leads.create');
     Route::post('/leads', [LeadController::class, 'store'])->name('leads.store');
-     Route::get('/leads/{lead}', [LeadController::class, 'show'])->name('leads.show');
+    Route::get('/leads/{lead}', [LeadController::class, 'show'])->name('leads.show');
     Route::put('/leads/{lead}', [LeadController::class, 'update'])->name('leads.update');
-     Route::resource('portals', PortalController::class);
-     Route::resource('profiles', FreelancerProfileController::class);
+    Route::delete('/leads/{lead}', [LeadController::class, 'destroy'])->name('leads.destroy');
+    Route::resource('portals', PortalController::class);
+    Route::resource('profiles', FreelancerProfileController::class);
+
+  
+
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::resource('users', AdminUserController::class);
     Route::resource('roles', AdminRoleController::class);
-    Route::resource('permissions', AdminPermissionController::class)->only(['index','create','store','destroy']);
+    Route::resource('permissions', AdminPermissionController::class)->only(['index', 'create', 'store', 'destroy']);
 });
 
 
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

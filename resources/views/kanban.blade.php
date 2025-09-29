@@ -1,6 +1,6 @@
 <x-app-layout>
   <x-slot name="header">
-    <h2 class="text-xl font-semibold">Leads – Kanban</h2>
+    <h2 class="text-xl font-semibold">Leads</h2>
   </x-slot>
 
   <div class="col-12 grid-margin stretch-card">
@@ -16,14 +16,14 @@
               <select id="portalFilter" class="rounded border custom-px-3 py-2 text-sm">
                 <option value="">All Portals</option>
                 @foreach($portalOptions as $portal)
-                  <option value="{{ strtolower($portal->name) }}">{{ ucfirst($portal->name) }}</option>
+                <option value="{{ strtolower($portal->name) }}">{{ ucfirst($portal->name) }}</option>
                 @endforeach
               </select>
 
               <select id="profileFilter" class="rounded border custom-px-3 py-2 text-sm">
                 <option value="">All Profiles</option>
                 @foreach($profileOptions as $profile)
-                  <option value="{{ strtolower($profile->name) }}">{{ ucfirst($profile->name) }}</option>
+                <option value="{{ strtolower($profile->name) }}">{{ ucfirst($profile->name) }}</option>
                 @endforeach
               </select>
 
@@ -33,20 +33,28 @@
                 <option value="bid">Bid</option>
               </select>
             </div>
-            @can('Create Lead')
-            <div class="flex items-center gap-2">
-              <a href="{{ route('leads.create') }}" class="rounded bg-blue-600 px-4 py-2 text-white">New Lead</a>
-            </div>
-            @endcan
-          </div>
 
-          <x-panel>
-            {{-- Board --}}
-            <div class="kanban-scroll overflow-x-auto">
-              <div class="flex flex-nowrap gap-5 py-3 pr-2 snap-x snap-mandatory">
-                @foreach($columns as $status => $data)
+            <div class="flex items-center gap-2">
+              {{-- View Toggle --}}
+              <div class="inline-flex rounded-lg border overflow-hidden">
+                <button type="button" id="btnViewKanban" class="px-3 py-2 text-sm bg-blue-600 text-white">Kanban</button>
+                <button type="button" id="btnViewList" class="px-3 py-2 text-sm bg-white">List</button>
+              </div>
+
+              @can('Create Lead')
+              <a href="{{ route('leads.create') }}" class="rounded bg-blue-600 px-4 py-2 text-white">New Lead</a>
+              @endcan
+            </div>
+          </div>
+          {{-- /Top bar --}}
+
+          {{-- Kanban View --}}
+          <div id="kanbanView">
+            <x-panel>
+              <div class="kanban-scroll overflow-x-auto">
+                <div class="flex flex-nowrap gap-5 py-3 pr-2 snap-x snap-mandatory">
+                  @foreach($columns as $status => $data)
                   <section class="w-[275px] shrink-0 snap-start rounded-2xl border border-slate-200 bg-white/90 shadow-sm">
-                    {{-- Sticky column header --}}
                     <header class="sticky top-0 z-10 bg-white/90 backdrop-blur rounded-t-2xl px-3 py-2 flex items-center justify-between border-b">
                       <h3 class="font-semibold text-slate-800 truncate pr-2">{{ $data['label'] }}</h3>
                       <span class="inline-flex items-center justify-center text-xs font-medium text-slate-700 bg-slate-100 rounded-full h-6 min-w-[24px] px-2 count">
@@ -54,51 +62,134 @@
                       </span>
                     </header>
 
-                    <div
-                      class="column px-3 py-3 min-h-[220px] space-y-3 overflow-auto"
+                    <div class="column px-3 py-3 min-h-[220px] space-y-3 overflow-auto"
                       data-status="{{ $status }}"
                       id="col-{{ $status }}"
                       style="max-height: calc(100vh - 360px);">
                       @forelse($data['items'] as $lead)
-                        <article
-                          class="kanban-card bg-white rounded-xl border border-slate-200 p-3 shadow-sm w-220 hover:shadow-md cursor-move"
-                          data-id="{{ $lead->id }}"
-                          data-has-tech="{{ $lead->tech_manager_id ? '1' : '0' }}"
-                          data-portal="{{ strtolower($lead->portal) }}"
-                          data-profile="{{ strtolower($lead->profile ?? '') }}"
-                          data-type="{{ strtolower($lead->type ?? '') }}">
-                          <div class="flex items-start justify-between gap-2">
-                            <div class="text-sm font-semibold leading-tight text-slate-800">{{ $lead->job_title }}</div>
-                            <span class="text-[10px] text-slate-400">#{{ $lead->id }}</span>
-                          </div>
-
-                          <div class="mt-1 text-xs text-slate-600 meta-line">
-                            {{ $lead->client_name }} • {{ ucfirst($lead->portal) }}@if($lead->profile) • {{ ucfirst($lead->profile) }}@endif
-                          </div>
-
-                          <div class="mt-2 text-[11px] type-wrap">
-                            @if($lead->type)
-                              <span class="inline-block rounded-full border border-slate-300 px-2 py-[2px] mr-1">{{ $lead->type }}</span>
-                            @endif
-                          </div>
-
-                          @if($lead->tech_manager_id)
-                            <div class="mt-2 text-xs text-emerald-700">
-                              Tech: {{ optional($lead->techManager)->name }}
-                            </div>
-                          @endif
-                        </article>
-                      @empty
-                        <div class="text-center text-xs text-slate-400 py-6 select-none border border-dashed border-slate-200 rounded-lg">
-                          Drop leads here
+                      <article class="kanban-card bg-white rounded-xl border border-slate-200 p-3 shadow-sm w-220 hover:shadow-md cursor-move"
+                        data-id="{{ $lead->id }}"
+                        data-has-tech="{{ $lead->tech_manager_id ? '1' : '0' }}"
+                        data-portal="{{ strtolower($lead->portal) }}"
+                        data-profile="{{ strtolower($lead->profile ?? '') }}"
+                        data-type="{{ strtolower($lead->type ?? '') }}">
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="text-sm font-semibold leading-tight text-slate-800">{{ $lead->job_title }}</div>
+                          <span class="text-[10px] text-slate-400">#{{ $lead->id }}</span>
                         </div>
+
+                        <div class="mt-1 text-xs text-slate-600 meta-line">
+                          {{ $lead->client_name }} • {{ ucfirst($lead->portal) }}@if($lead->profile) • {{ ucfirst($lead->profile) }}@endif
+                        </div>
+
+                        <div class="mt-2 text-[11px] type-wrap">
+                          @if($lead->type)
+                          <span class="inline-block rounded-full border border-slate-300 px-2 py-[2px] mr-1">{{ $lead->type }}</span>
+                          @endif
+                        </div>
+
+                        @if($lead->tech_manager_id)
+                        <div class="mt-2 text-xs text-emerald-700">
+                          Tech: {{ optional($lead->techManager)->name }}
+                        </div>
+                        @endif
+                      </article>
+                      @empty
+                      <div class="text-center text-xs text-slate-400 py-6 select-none border border-dashed border-slate-200 rounded-lg">
+                        Drop leads here
+                      </div>
                       @endforelse
                     </div>
                   </section>
-                @endforeach
+                  @endforeach
+                </div>
               </div>
-            </div>
-          </x-panel>
+            </x-panel>
+          </div>
+          {{-- /Kanban View --}}
+
+          {{-- List View --}}
+          <div id="listView" class="hidden">
+            <x-panel>
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                  @can('Delete Lead')
+                  <button type="button" id="btnBulkDelete"
+                    class="rounded bg-red-600 px-3 py-2 text-white disabled:opacity-50"
+                    disabled>
+                    Delete Selected
+                  </button>
+
+                  @endcan
+                </div>
+                <div class="text-sm text-slate-500">
+                  {{ method_exists($allLeads, 'total') ? 'Total: '.$allLeads->total() : 'Total: '.count($allLeads) }}
+                </div>
+              </div>
+
+              <div class="overflow-x-auto rounded-lg border">
+                <table class="min-w-[900px] w-full text-sm">
+                  <thead class="bg-slate-50 border-b">
+                    <tr>
+                      <th class="p-2 w-10 text-center">
+                        <input type="checkbox" id="chkAllRows" class="accent-blue-600">
+                      </th>
+                      <th class="p-2 text-left">ID</th>
+                      <th class="p-2 text-left">Job Title</th>
+                      <th class="p-2 text-left">Client</th>
+                      <th class="p-2 text-left">Portal</th>
+                      <th class="p-2 text-left">Profile</th>
+                      <th class="p-2 text-left">Type</th>
+                      <th class="p-2 text-left">Tech</th>
+                      <th class="p-2 text-left">Status</th>
+                      <th class="p-2 text-left">Created</th>
+                      <th class="p-2 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="leadTableBody">
+                    @forelse($allLeads as $lead)
+                    <tr class="border-b"
+                      data-id="{{ $lead->id }}"
+                      data-portal="{{ strtolower($lead->portal) }}"
+                      data-profile="{{ strtolower($lead->profile ?? '') }}"
+                      data-type="{{ strtolower($lead->type ?? '') }}">
+                      <td class="p-2 text-center">
+                        <input type="checkbox" class="rowChk accent-blue-600">
+                      </td>
+                      <td class="p-2">#{{ $lead->id }}</td>
+                      <td class="p-2">{{ $lead->job_title }}</td>
+                      <td class="p-2">{{ $lead->client_name }}</td>
+                      <td class="p-2">{{ ucfirst($lead->portal) }}</td>
+                      <td class="p-2">{{ $lead->profile ? ucfirst($lead->profile) : '—' }}</td>
+                      <td class="p-2">{{ $lead->type ?: '—' }}</td>
+                      <td class="p-2">{{ optional($lead->techManager)->name ?: '—' }}</td>
+                      <td class="p-2">{{ $columns[$lead->status]['label'] ?? ucfirst(str_replace('_',' ',$lead->status)) }}</td>
+                      <td class="p-2">{{ optional($lead->created_at)->format('Y-m-d') }}</td>
+                      <td class="p-2 text-right">
+                        <div class="inline-flex gap-2">
+                          <button type="button" class="btnRowOpen rounded border px-2 py-1" title="Open / Edit">Open</button>
+                          @can('Delete Lead')
+                          <button type="button" class="btnRowDelete rounded bg-red-600 text-white px-2 py-1" title="Delete">Delete</button>
+                          @endcan
+                        </div>
+                      </td>
+                    </tr>
+                    @empty
+                    <tr>
+                      <td colspan="11" class="p-4 text-center text-slate-400">No leads found.</td>
+                    </tr>
+                    @endforelse
+                  </tbody>
+                </table>
+              </div>
+
+              @if(method_exists($allLeads, 'links'))
+              <div class="mt-3">{{ $allLeads->withQueryString()->links() }}</div>
+              @endif
+            </x-panel>
+          </div>
+          {{-- /List View --}}
+
         </div>
       </div>
     </div>
@@ -113,7 +204,7 @@
       <select id="assignTechSelect" class="w-full rounded border px-3 py-2 mb-4">
         <option value="">-- Select Tech Manager --</option>
         @foreach($techManagers as $tm)
-          <option value="{{ $tm->id }}">{{ $tm->name }}</option>
+        <option value="{{ $tm->id }}">{{ $tm->name }}</option>
         @endforeach
       </select>
       <div class="flex justify-end gap-2">
@@ -137,7 +228,7 @@
     </form>
   </dialog>
 
-  {{-- View/Edit Lead Modal (status activity on the RIGHT) --}}
+  {{-- View/Edit Lead Modal --}}
   <dialog id="leadEditModal" class="rounded-xl p-0 w-[900px] max-w-[95vw]">
     <form id="leadEditForm" class="p-4" method="dialog">
       <div class="flex items-center justify-between mb-3">
@@ -147,7 +238,6 @@
       <input type="hidden" id="editLeadId">
 
       <div class="grid md:grid-cols-3 gap-6">
-        {{-- LEFT: form (2 cols) --}}
         <div class="md:col-span-2 space-y-4">
           <div>
             <label class="block text-sm mb-1">Job Title</label>
@@ -167,7 +257,7 @@
               <select id="edit_portal" name="portal" class="w-full rounded border px-3 py-2" disabled>
                 <option value="">-- Select Portal --</option>
                 @foreach($portalOptions as $portal)
-                  <option value="{{ strtolower($portal->name) }}">{{ ucfirst($portal->name) }}</option>
+                <option value="{{ strtolower($portal->name) }}">{{ ucfirst($portal->name) }}</option>
                 @endforeach
               </select>
             </div>
@@ -176,7 +266,7 @@
               <select id="edit_profile" name="profile" class="w-full rounded border px-3 py-2" disabled>
                 <option value="">-- Select Profile --</option>
                 @foreach($profileOptions as $profile)
-                  <option value="{{ strtolower($profile->name) }}">{{ ucfirst($profile->name) }}</option>
+                <option value="{{ strtolower($profile->name) }}">{{ ucfirst($profile->name) }}</option>
                 @endforeach
               </select>
             </div>
@@ -195,13 +285,12 @@
             <select id="edit_tech_manager_id" class="w-full rounded border px-3 py-2">
               <option value="">-- Select Tech Manager --</option>
               @foreach($techManagers as $tm)
-                <option value="{{ $tm->id }}">{{ $tm->name }}</option>
+              <option value="{{ $tm->id }}">{{ $tm->name }}</option>
               @endforeach
             </select>
           </div>
         </div>
 
-        {{-- RIGHT: status activity (1 col) --}}
         <aside class="md:col-span-1">
           <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 h-full">
             <h5 class="text-sm font-semibold mb-2">Status activity</h5>
@@ -219,323 +308,5 @@
     </form>
   </dialog>
 
-  {{-- CSRF --}}
-  <meta name="csrf-token" content="{{ csrf_token() }}">
 
-  {{-- SortableJS --}}
-  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
-
-  <script>
-    // === constants ===
-    const REQUIREMENT_GOT = 'requirement_got';
-    const NOT_CONVERTED   = 'not_converted';
-    const CSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-
-    // Map status keys → labels (from PHP $columns)  **FIXED**
-    const STATUS_LABELS = @json(
-      collect($columns)->mapWithKeys(function($data, $key) {
-        return [$key => $data['label']];
-      })->toArray()
-    );
-
-    // === selectors ===
-    const CARD_SELECTOR   = '.kanban-card';
-    const COLUMN_SELECTOR = '.column';
-    const COUNT_SELECTOR  = '.count';
-
-    // === helpers ===
-    function openDialog(d){ if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open','open'); }
-    function closeDialog(d){ if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
-    function capitalize(s=''){ return s.charAt(0).toUpperCase()+s.slice(1); }
-    function prettifyKey(k=''){ return k.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()); }
-    function escapeHtml(s=''){ return s.replace(/[&<>"'`=\/]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','/':'&#x2F;','`':'&#x60;','=':'&#x3D;'}[ch]||ch)); }
-    function formatDateTime(iso){ try{const d=new Date(iso);return d.toLocaleString();}catch{return iso||'';} }
-
-    function renderStatusActivity(list){
-      const wrap=document.getElementById('statusActivity');
-      if(!wrap) return;
-      if(!Array.isArray(list)||list.length===0){ wrap.innerHTML='<div class="text-xs text-slate-400">No activity yet.</div>'; return; }
-      const html=[...list].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).map(item=>{
-        const from=STATUS_LABELS?.[item.from_status]||prettifyKey(item.from_status);
-        const to  =STATUS_LABELS?.[item.to_status]  ||prettifyKey(item.to_status);
-        const by=escapeHtml(item.changed_by?.name||'—');
-        const when=formatDateTime(item.created_at);
-        const remark=(item.remark||'').trim();
-        return `
-          <div class="flex items-start gap-3">
-            <div class="mt-1 h-2 w-2 rounded-full bg-slate-400"></div>
-            <div class="text-xs">
-              <div><span class="font-medium">${from}</span> → <span class="font-medium">${to}</span></div>
-              <div class="text-slate-500">${when} • by ${by}</div>
-              ${remark?`<div class="mt-1 text-slate-700">Remark: ${escapeHtml(remark)}</div>`:''}
-            </div>
-          </div>
-          <hr class="my-2 border-t border-slate-200">
-        `;
-      }).join('');
-      wrap.innerHTML=html;
-    }
-
-    // === Modals ===
-    const assignModal    = document.getElementById('assignTechModal');
-    const assignLeadIdEl = document.getElementById('assignLeadId');
-    const assignSelect   = document.getElementById('assignTechSelect');
-    const remarkModal    = document.getElementById('remarkModal');
-    const remarkLeadIdEl = document.getElementById('remarkLeadId');
-    const remarkText     = document.getElementById('remarkText');
-
-    // pending move state
-    let pendingMove=null; // { card, fromCol, toCol, targetStatus }
-
-    // init Sortables
-    document.querySelectorAll(COLUMN_SELECTOR).forEach((col)=>{
-      new Sortable(col,{
-        group:'leads',
-        animation:160,
-        ghostClass:'bg-yellow-50',
-        onAdd:function(evt){
-          const card=evt.item;
-          const targetStatus=evt.to.getAttribute('data-status');
-          const hadTech=card.getAttribute('data-has-tech')==='1';
-
-          // Assign manager on REQUIREMENT_GOT
-          if(targetStatus===REQUIREMENT_GOT && !hadTech){
-            pendingMove={card,fromCol:evt.from,toCol:evt.to,targetStatus};
-            assignSelect.value='';
-            assignLeadIdEl.value=card.getAttribute('data-id');
-            openDialog(assignModal);
-            return;
-          }
-
-          // Require remark on NOT_CONVERTED
-          if(targetStatus===NOT_CONVERTED){
-            pendingMove={card,fromCol:evt.from,toCol:evt.to,targetStatus};
-            remarkText.value='';
-            remarkLeadIdEl.value=card.getAttribute('data-id');
-            openDialog(remarkModal);
-            return;
-          }
-
-          doMove(card,targetStatus,{});
-        }
-      });
-    });
-
-    // dialog actions
-    document.querySelector('[data-close-assign]')?.addEventListener('click',()=>{ rollbackPending(); closeDialog(assignModal); });
-    document.getElementById('assignConfirmBtn')?.addEventListener('click',(e)=>{
-      e.preventDefault();
-      if(!pendingMove) return closeDialog(assignModal);
-      const tmId=assignSelect.value;
-      if(!tmId) return;
-      closeDialog(assignModal);
-      doMove(pendingMove.card,pendingMove.targetStatus,{ tech_manager_id: tmId });
-    });
-
-    document.querySelector('[data-close-remark]')?.addEventListener('click',()=>{ rollbackPending(); closeDialog(remarkModal); });
-    document.getElementById('remarkConfirmBtn')?.addEventListener('click',(e)=>{
-      e.preventDefault();
-      if(!pendingMove) return closeDialog(remarkModal);
-      const txt=(remarkText.value||'').trim();
-      if(!txt) return;
-      closeDialog(remarkModal);
-      doMove(pendingMove.card,pendingMove.targetStatus,{ remark: txt });
-    });
-
-    function rollbackPending(){
-      if(!pendingMove) return;
-      pendingMove.fromCol.appendChild(pendingMove.card);
-      pendingMove=null;
-      updateCounts();
-    }
-
-    async function doMove(card,toStatus,extraPayload){
-      const leadId=card.getAttribute('data-id');
-      const payload=Object.assign({ to_status: toStatus },extraPayload);
-
-      try{
-        const res=await fetch(`{{ url('/leads') }}/${leadId}/move`,{
-          method:'PATCH',
-          headers:{'Content-Type':'application/json','X-CSRF-TOKEN':CSRF,'Accept':'application/json'},
-          body:JSON.stringify(payload)
-        });
-
-        if(!res.ok){
-          const data=await res.json().catch(()=>({}));
-          alert('Move failed: '+(data.message||res.statusText));
-          rollbackPending();
-          return;
-        }
-
-        if(toStatus===REQUIREMENT_GOT && card.getAttribute('data-has-tech')!=='1' && extraPayload.tech_manager_id){
-          card.setAttribute('data-has-tech','1');
-        }
-
-        updateCounts();
-        pendingMove=null;
-      }catch(e){
-        alert('Network error while moving lead.');
-        rollbackPending();
-      }
-    }
-
-    function updateCounts(){
-      document.querySelectorAll(COLUMN_SELECTOR).forEach((col)=>{
-        const container=col.closest('section, .rounded-xl, .rounded-2xl')||col.parentElement;
-        const countEl=container?.querySelector(COUNT_SELECTOR);
-        const cards=Array.from(col.querySelectorAll(CARD_SELECTOR));
-        const visible=cards.filter(el=>el.style.display!=='none').length;
-        const anyHidden=cards.some(el=>el.style.display==='none');
-        const toShow=anyHidden?visible:cards.length;
-        if(countEl) countEl.textContent=toShow;
-      });
-    }
-
-    // filtering
-    const portalFilter  = document.getElementById('portalFilter');
-    const profileFilter = document.getElementById('profileFilter');
-    const typeFilter    = document.getElementById('typeFilter');
-
-    function applyFilters(){
-      const portal  =(portalFilter?.value  ||'').trim();
-      const profile =(profileFilter?.value ||'').trim();
-      const type    =(typeFilter?.value    ||'').trim();
-
-      document.querySelectorAll(CARD_SELECTOR).forEach((el)=>{
-        const cPortal  =(el.getAttribute('data-portal')  ||'').trim();
-        const cProfile =(el.getAttribute('data-profile') ||'').trim();
-        const cType    =(el.getAttribute('data-type')    ||'').trim();
-
-        const matchPortal  = !portal  || cPortal  === portal;
-        const matchProfile = !profile || cProfile === profile;
-        const matchType    = !type    || cType    === type;
-
-        el.style.display = (matchPortal && matchProfile && matchType) ? '' : 'none';
-      });
-
-      updateCounts();
-    }
-    portalFilter?.addEventListener('change',applyFilters);
-    profileFilter?.addEventListener('change',applyFilters);
-    typeFilter?.addEventListener('change',applyFilters);
-    applyFilters(); // initial
-
-    // ---------- Edit modal wiring ----------
-    const editModal = document.getElementById('leadEditModal');
-    const editForm  = document.getElementById('leadEditForm');
-
-    const f_id      = document.getElementById('editLeadId');
-    const f_title   = document.getElementById('edit_job_title');
-    const f_desc    = document.getElementById('edit_job_description');
-    const f_client  = document.getElementById('edit_client_name');
-    const f_portal  = document.getElementById('edit_portal');
-    const f_profile = document.getElementById('edit_profile');
-    const f_tm      = document.getElementById('edit_tech_manager_id');
-    const f_type_radios = () => [...editForm.querySelectorAll('input[name="edit_type"]')];
-
-    document.querySelector('[data-close-edit]')?.addEventListener('click',()=>closeDialog(editModal));
-
-    // open modal on card click
-    document.addEventListener('click', async (e)=>{
-      const card=e.target.closest('.kanban-card');
-      if(!card) return;
-
-      const id=card.getAttribute('data-id');
-      try{
-        const res=await fetch(`{{ url('/leads') }}/${id}`,{ headers:{'Accept':'application/json'} });
-        if(!res.ok) throw new Error('Failed to load lead');
-        const data=await res.json();
-        const lead=data.lead;
-
-        // prefill
-        f_id.value=lead.id;
-        f_title.value=lead.job_title||'';
-        f_desc.value=lead.job_description||'';
-        f_client.value=lead.client_name||'';
-        f_portal.value=(lead.portal||'').toLowerCase();
-        f_profile.value=(lead.profile||'').toLowerCase();
-        f_tm.value=lead.tech_manager_id||'';
-        f_type_radios().forEach(r=>r.checked=(r.value===(lead.type||'')));
-
-        // current status badge & created by
-        const badge=document.getElementById('edit_current_status');
-        if(badge) badge.textContent=STATUS_LABELS?.[lead.status]||prettifyKey(lead.status);
-        document.getElementById('iscreatedby').textContent=lead.created_by?.name||'—';
-
-        // activity timeline
-        renderStatusActivity(lead.status_changes||[]);
-
-        openDialog(editModal);
-      }catch(err){
-        alert('Could not open lead. '+err.message);
-      }
-    });
-
-    // save (PUT)
-    editForm.addEventListener('submit', async (e)=>{
-      e.preventDefault();
-
-      const id=f_id.value;
-      const type=(f_type_radios().find(r=>r.checked)||{}).value||'';
-
-      const payload={
-        job_title:       f_title.value.trim(),
-        job_description: f_desc.value.trim(),
-        client_name:     f_client.value.trim(),
-        portal:          f_portal.value.trim(),
-        profile:         f_profile.value.trim(),
-        type:            type,
-        tech_manager_id: f_tm.value || null,
-      };
-
-      try{
-        const res=await fetch(`{{ url('/leads') }}/${id}`,{
-          method:'PUT',
-          headers:{'Content-Type':'application/json','X-CSRF-TOKEN':CSRF,'Accept':'application/json'},
-          body:JSON.stringify(payload),
-        });
-        const data=await res.json();
-        if(!res.ok || !data.ok) throw new Error(data.message || 'Update failed');
-
-        // update card DOM inline
-        const card=document.querySelector(`.kanban-card[data-id="${id}"]`);
-        if(card){
-          const titleEl=card.querySelector('.text-sm.font-semibold');
-          if(titleEl) titleEl.textContent=data.lead.job_title;
-
-          const metaEl=card.querySelector('.meta-line');
-          if(metaEl) metaEl.textContent = `${data.lead.client_name} • ${capitalize(data.lead.portal)}${data.lead.profile ? ' • ' + capitalize(data.lead.profile) : ''}`;
-
-          const typeWrap=card.querySelector('.type-wrap');
-          if(typeWrap) typeWrap.innerHTML = data.lead.type
-            ? `<span class="inline-block rounded-full border border-slate-300 px-2 py-[2px] mr-1">${data.lead.type}</span>`
-            : '';
-
-          // datasets for filters (lowercased)
-          card.setAttribute('data-portal',(data.lead.portal||'').toLowerCase());
-          card.setAttribute('data-profile',(data.lead.profile||'').toLowerCase());
-          card.setAttribute('data-type',(data.lead.type||'').toLowerCase());
-
-          // tech manager label
-          const techEl=card.querySelector('.text-xs.text-emerald-700');
-          if(data.lead.tech_manager_name){
-            if(techEl) techEl.textContent=`Tech: ${data.lead.tech_manager_name}`;
-            else{
-              const div=document.createElement('div');
-              div.className='mt-2 text-xs text-emerald-700';
-              div.textContent=`Tech: ${data.lead.tech_manager_name}`;
-              card.appendChild(div);
-            }
-          }else if(techEl){
-            techEl.remove();
-          }
-        }
-
-        applyFilters();
-        closeDialog(editModal);
-      }catch(err){
-        alert(err.message || 'Update error');
-      }
-    });
-  </script>
 </x-app-layout>

@@ -25695,12 +25695,12 @@ table.dataTable tbody td.select-checkbox:after {
 /*# sourceMappingURL=maps/style.css.map */
 /* Styles only for your Users menu */
 
-#users-menu {
+/* #users-menu {
   font-family: Arial, sans-serif;
   background-color: #4b49ac;
   color: #ecf0f1;
-  /* width if needed */
-}
+  border-radius: 8px ;
+} */
 
 #users-menu .toggle-title {
   display: flex;
@@ -25708,11 +25708,11 @@ table.dataTable tbody td.select-checkbox:after {
   padding: 12px 16px;
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.3s ease;
+  /* transition: background-color 0.3s ease; */
 }
 
-#users-menu .toggle-title:hover {
-  background-color: #34495e;
+#users-menu .toggle-title .menu-title:hover {
+  color: #ecf0f1;
 }
 
 #users-menu .toggle-title .menu-icon {
@@ -25724,7 +25724,7 @@ table.dataTable tbody td.select-checkbox:after {
 #users-menu .toggle-title .menu-title {
   flex-grow: 1;
   font-size: 16px;
-  color: #ecf0f1;
+  color: #bdc3c7;
 }
 
 #users-menu .toggle-title .menu-arrow {
@@ -25738,7 +25738,7 @@ table.dataTable tbody td.select-checkbox:after {
   overflow: hidden;
   transition: max-height 0.4s ease, padding 0.3s ease;
   padding: 0 0;
-  background-color: #4b49ac;
+  /* background-color: #4b49ac; */
 }
 
 /* When open */
@@ -25757,14 +25757,10 @@ table.dataTable tbody td.select-checkbox:after {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-#users-menu .sub-menu .nav-link:hover {
-  background-color: #3b556e;
-  color: #ecf0f1;
-}
 
 /* Active state for submenu link (if you add class active) */
 #users-menu .sub-menu .nav-link.active {
-  background-color: #1abc9c;
+  /* background-color: #1abc9c; */
   color: #ffffff;
   font-weight: bold;
 }
@@ -25796,10 +25792,11 @@ table.dataTable tbody td.select-checkbox:after {
 .sidebar .sub-menu .nav-link {
   display: block;
   padding: 10px 32px; /* indent */
-  color: #333;
+  color: #fff;
   text-decoration: none;
 }
 
-.sidebar .sub-menu .nav-link:hover {
-  background: #ddd;
+#users-menu .sub-menu .nav-link:hover {
+  /* background-color: #3b556e; */
+  color: #ecf0f1;
 }

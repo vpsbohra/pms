@@ -14,7 +14,7 @@
     <!-- plugins:css -->
     <link rel="stylesheet" href="{{ asset('dashboard_assets/assets/vendors/feather/feather.css') }}">
     <link rel="stylesheet" href="{{ asset('dashboard_assets/assets/vendors/ti-icons/css/themify-icons.css') }}">
-    <link rel="stylesheet" href="{{ asset('dashboard_assets/assets/vendors/css/vendor.bundle.base.css') }}">
+    <!-- <link rel="stylesheet" href="{{ asset('dashboard_assets/assets/vendors/css/vendor.bundle.base.css') }}"> -->
     <link rel="stylesheet" href="{{ asset('dashboard_assets/assets/vendors/font-awesome/css/font-awesome.min.css') }}">
     <link rel="stylesheet" href="{{ asset('dashboard_assets/assets/vendors/mdi/css/materialdesignicons.min.css') }}">
     <!-- endinject -->
@@ -31,10 +31,10 @@
     <!-- endinject -->
 
     <link rel="shortcut icon" href="{{ asset('dashboard_assets/assets/images/favicon.png') }}">
- <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"> -->
+ <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+    <!-- <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" /> -->
 </head>
 
 <body>
@@ -62,8 +62,6 @@ document.addEventListener('DOMContentLoaded', function() {
     usersMenu.classList.toggle('open');
   });
 
-  // Optional: close other open menus if you have more than one
-  // e.g., if you want only one open at a time
 });
 
 </script>
@@ -88,6 +86,7 @@ document.addEventListener('DOMContentLoaded', function() {
     <!-- Custom js for this page-->
     <script src="{{ asset('dashboard_assets/assets/js/jquery.cookie.js') }}" type="text/javascript"></script>
     <script src="{{ asset('dashboard_assets/assets/js/dashboard.js') }}"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
     <script src="{{ asset('dashboard_assets/assets/js/kanban.js') }}"></script>

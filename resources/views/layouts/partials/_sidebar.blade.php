@@ -113,11 +113,11 @@
     @role('admin')
 
     <li class="nav-item has-submenu" id="users-menu">
-      <div class="toggle-title">
+      <a class="nav-link toggle-title">
         <i class="icon-head menu-icon"></i>
         <span class="menu-title">Users</span>
-        <i class="menu-arrow">▶</i>
-      </div>
+         <i class="menu-arrow"></i>
+      </a>
       <ul class="sub-menu">
         <li class="nav-item">
           <a class="nav-link" href="{{ route('admin.users.index') }}">Users</a>

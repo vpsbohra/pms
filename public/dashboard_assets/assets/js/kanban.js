@@ -327,7 +327,7 @@
       };
 
       try {
-        const res = await fetch(`{{ url('/leads') }}/${id}`, {
+        const res = await fetch(`leads/${id}`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -431,7 +431,7 @@
         if (!id) return;
         (async () => {
           try {
-            const res = await fetch(`{{ url('/leads') }}/${id}`, {
+            const res = await fetch(`leads/${id}`, {
               headers: {
                 'Accept': 'application/json'
               }
@@ -457,7 +457,7 @@
       if (!confirm(`Delete lead #${id}? This cannot be undone.`)) return;
 
       try {
-        const res = await fetch(`{{ url('/leads') }}/${id}`, {
+        const res = await fetch(`leads/${id}`, {
           method: 'DELETE',
           headers: {
             'X-CSRF-TOKEN': CSRF,
@@ -524,7 +524,7 @@
         // Disable button while processing to avoid rapid double clicks
         if (btnBulkDelete) btnBulkDelete.disabled = true;
 
-        const res = await fetch(`{{ route('leads.bulk-destroy') }}`, {
+        const res = await fetch(`leads/bulk-destroy`, {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json',

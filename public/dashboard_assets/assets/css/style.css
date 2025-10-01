@@ -25708,7 +25708,7 @@ table.dataTable tbody td.select-checkbox:after {
   padding: 12px 16px;
   cursor: pointer;
   user-select: none;
-  /* transition: background-color 0.3s ease; */
+  transition: background-color 0.3s ease;
 }
 
 #users-menu .toggle-title .menu-title:hover {
@@ -25718,18 +25718,18 @@ table.dataTable tbody td.select-checkbox:after {
 #users-menu .toggle-title .menu-icon {
   margin-right: 10px;
   /* adjust icon size/color if needed */
-  color: #ecf0f1;
+  color: #6C7383;
 }
 
 #users-menu .toggle-title .menu-title {
   flex-grow: 1;
   font-size: 16px;
-  color: #bdc3c7;
+  color: #6C7383;
 }
 
 #users-menu .toggle-title .menu-arrow {
   transition: transform 0.3s ease;
-  color: #ecf0f1;
+  color: #6C7383;
 }
 
 /* Submenu hidden by default */
@@ -25751,7 +25751,7 @@ table.dataTable tbody td.select-checkbox:after {
 #users-menu .sub-menu .nav-link {
   display: block;
   padding: 10px 32px;
-  color: #bdc3c7;
+  color: #6C7383;
   text-decoration: none;
   font-size: 14px;
   transition: background-color 0.2s ease, color 0.2s ease;
@@ -25760,7 +25760,7 @@ table.dataTable tbody td.select-checkbox:after {
 
 /* Active state for submenu link (if you add class active) */
 #users-menu .sub-menu .nav-link.active {
-  /* background-color: #1abc9c; */
+  background-color: #1abc9c;
   color: #ffffff;
   font-weight: bold;
 }
@@ -25797,6 +25797,6 @@ table.dataTable tbody td.select-checkbox:after {
 }
 
 #users-menu .sub-menu .nav-link:hover {
-  /* background-color: #3b556e; */
+  background-color: #4b49ac;
   color: #ecf0f1;
 }

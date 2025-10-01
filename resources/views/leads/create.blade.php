@@ -11,7 +11,6 @@
                 <x-panel>
                     <form method="POST" action="{{ route('leads.store') }}" class="space-y-4">
                         @csrf
-
                         <div>
                             <label class="block text-sm mb-1">Job Title</label>
                             <input name="job_title" class="w-full rounded border px-3 py-2" required value="{{ old('job_title') }}">
@@ -32,24 +31,24 @@
                             </div>
                             <div>
                                 <label class="block text-sm mb-1">Portal</label>
-                                @foreach($portals as $p)
                                 <select name="portal" class="w-full rounded border px-3 py-2">
                                     <option value="">-- Select Portal --</option>
+                                    @foreach($portals as $p)
                                     <option value="{{ $p }}" @selected(old('portal')===$p)>{{ $p }}</option>
+                                    @endforeach
                                 </select>
-                                @endforeach
                                 @error('portal') <div class="text-red-600 text-sm">{{ $message }}</div> @enderror
                             </div>
                         </div>
                         <div class="grid md:grid-cols-2 gap-4 mt-2">
                             <div>
                                 <label class="block text-sm mb-1">Profile</label>
-                                @foreach($profiles as $p)
                                 <select name="profile" class="w-full rounded border px-3 py-2">
                                     <option value="">-- Select Profile --</option>
+                                    @foreach($profiles as $p)
                                     <option value="{{ $p }}" @selected(old('profile')===$p)>{{ $p }}</option>
+                                    @endforeach
                                 </select>
-                                @endforeach
                                 @error('profile') <div class="text-red-600 text-sm">{{ $message }}</div> @enderror
                             </div>
                             <div>

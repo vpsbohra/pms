@@ -11,17 +11,18 @@ return new class extends Migration {
             $table->string('job_title');
             $table->text('job_description')->nullable();
             $table->string('client_name');
-            $table->string('portal'); // e.g. upwork, freelancer
-            // "checkbox" style types; allow multiple via JSON ["invite","bid"]
+            $table->string('portal')->nullable();
+            $table->string('profile')->nullable();
             $table->string('type', 20)->nullable();
 
             // Status enum (stored as string)
             $table->string('status')->default('lead');
 
-            // Assignment
-            $table->foreignId('tech_manager_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->decimal('budget', 12, 2)->nullable();
+            $table->enum('priority', ['low', 'medium', 'high'])->default('medium');
 
-            // Audit (optional)
+            // Foreign keys for users
+            $table->foreignId('tech_manager_id')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
 
@@ -33,4 +34,3 @@ return new class extends Migration {
         Schema::dropIfExists('leads');
     }
 };
-

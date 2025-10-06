@@ -64,6 +64,30 @@
                                 @error('type') <div class="text-red-600 text-sm">{{ $message }}</div> @enderror
                             </div>
                         </div>
+                        <div class="grid md:grid-cols-2 gap-4 mt-2">
+                            <div>
+                                <label class="block text-sm mb-1">Budget ($)</label>
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    name="budget"
+                                    class="w-full rounded border px-3 py-2"
+                                    value="{{ old('budget') }}"
+                                    placeholder="Enter budget amount">
+                                @error('budget') <div class="text-red-600 text-sm">{{ $message }}</div> @enderror
+                            </div>
+
+                            <div>
+                                <label class="block text-sm mb-1">Priority</label>
+                                <select name="priority" class="w-full rounded border px-3 py-2">
+                                    <option value="low" @selected(old('priority')==='low' )>Low</option>
+                                    <option value="medium" @selected(old('priority', 'medium' )==='medium' )>Medium</option>
+                                    <option value="high" @selected(old('priority')==='high' )>High</option>
+                                </select>
+                                @error('priority') <div class="text-red-600 text-sm">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+
                         <div class="pt-2 flex items-center gap-2">
                             <a href="{{ route('kanban.index') }}" class="rounded border px-4 py-2">Cancel</a>
                             <button class="rounded bg-blue-600 px-4 py-2 text-white">Create</button>

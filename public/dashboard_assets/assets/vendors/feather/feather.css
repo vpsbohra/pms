@@ -570,3 +570,15 @@
 .icon-ellipsis:before {
   content: "\e129";
 }
+
+.icon-money:before {
+  content: "\e128"; 
+}
+
+.icon-leads:before {
+  content: "\e090"; /* Bar Graph */
+}
+
+.icon-portals:before {
+  content: "\e075"; /* Briefcase */
+}

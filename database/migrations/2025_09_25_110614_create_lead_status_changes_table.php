@@ -12,7 +12,7 @@ return new class extends Migration {
             $table->string('from_status')->nullable();
             $table->string('to_status');
             $table->foreignId('changed_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->text('remark')->nullable(); // required when to_status = not_converted
+            $table->text('remark')->nullable();
             $table->timestamps();
         });
     }

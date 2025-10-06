@@ -11,6 +11,7 @@ use App\Http\Controllers\LeadKanbanController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\FreelancerProfileController;
+use App\Http\Controllers\PaymentController;
 
 
 Route::get('/', function () {
@@ -49,7 +50,12 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('portals', PortalController::class);
     Route::resource('profiles', FreelancerProfileController::class);
 
-  
+    Route::get('/payments', [PaymentController::class, 'page'])->name('payments.index');
+    Route::get   ('/leads/{lead}/payments',                [PaymentController::class, 'index'])->name('leads.payments.index');
+    Route::post  ('/leads/{lead}/payments',                [PaymentController::class, 'store'])->name('leads.payments.store');
+    Route::put   ('/leads/{lead}/payments/{payment}',      [PaymentController::class, 'update'])->name('leads.payments.update');
+    Route::delete('/leads/{lead}/payments/{payment}',      [PaymentController::class, 'destroy'])->name('leads.payments.destroy');
+    
 
 });
 

@@ -13,10 +13,10 @@ class LeadController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('permission:Read Lead')->only(['index','show']);
-        $this->middleware('permission:Create Lead')->only(['create','store']);
-        $this->middleware('permission:Edit Lead')->only(['edit','update']);
-        $this->middleware('permission:Delete Lead')->only(['destroy','bulkDestroy']);
+        $this->middleware('permission:Read Lead')->only(['index', 'show']);
+        $this->middleware('permission:Create Lead')->only(['create', 'store']);
+        $this->middleware('permission:Edit Lead')->only(['edit', 'update']);
+        $this->middleware('permission:Delete Lead')->only(['destroy', 'bulkDestroy']);
     }
 
     public function create()
@@ -36,6 +36,8 @@ class LeadController extends Controller
             'portal'          => ['required', 'string', 'max:100'],
             'profile'         => ['required', 'string', 'max:100'],
             'type'            => ['required', Rule::in(Lead::allowedTypes())],
+            'budget'          => ['nullable', 'numeric', 'min:0'],
+            'priority'        => ['nullable', Rule::in(['low', 'medium', 'high'])],
         ]);
 
         Lead::create([
@@ -45,7 +47,7 @@ class LeadController extends Controller
         ]);
 
         // Adjust this route name if your kanban route is different
-        return redirect()->route('kanban')->with('success', 'Lead created.');
+        return redirect()->route('kanban.index')->with('success', 'Lead created.');
     }
 
     public function show(Lead $lead)
@@ -68,6 +70,8 @@ class LeadController extends Controller
                 'profile'           => $lead->profile,
                 'type'              => $lead->type,
                 'status'            => $lead->status,
+                'budget'   => $lead->budget,
+                'priority' => $lead->priority,
                 'tech_manager_id'   => $lead->tech_manager_id,
                 'tech_manager_name' => optional($lead->techManager)->name,
                 'status_changes'    => $leadstatuschanges->map(function ($c) {
@@ -100,6 +104,8 @@ class LeadController extends Controller
             'profile'         => ['required', 'string', 'max:100'],
             'type'            => ['required', Rule::in(Lead::allowedTypes())],
             'tech_manager_id' => ['nullable', 'integer', 'exists:users,id'],
+            'budget'          => ['nullable', 'numeric', 'min:0'],
+            'priority'        => ['nullable', Rule::in(['low', 'medium', 'high'])],
         ]);
 
         $lead->update($data);
@@ -115,6 +121,8 @@ class LeadController extends Controller
                 'portal'            => $lead->portal,
                 'profile'           => $lead->profile,
                 'type'              => $lead->type,
+                'budget'            => $lead->budget,
+                'priority'          => $lead->priority,
                 'status'            => $lead->status,
                 'tech_manager_id'   => $lead->tech_manager_id,
                 'tech_manager_name' => optional($lead->techManager)->name,

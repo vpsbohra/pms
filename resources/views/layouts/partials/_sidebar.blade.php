@@ -97,7 +97,7 @@
     @can('Read Kanban')
     <li class="nav-item">
       <a class="nav-link" href="{{url('/kanban')}}">
-        <i class="icon-paper menu-icon"></i>
+        <i class="icon-leads menu-icon"></i>
         <span class="menu-title">Leads</span>
       </a>
     </li>
@@ -105,18 +105,25 @@
     @can('Read Portal')
     <li class="nav-item">
       <a class="nav-link" href="{{url('/portals')}}">
-        <i class="icon-paper menu-icon"></i>
+        <i class="icon-portals menu-icon"></i>
         <span class="menu-title">Portals</span>
       </a>
     </li>
     @endcan
+    @can('Read Payment')
+    <li class="nav-item">
+      <a class="nav-link" href="{{url('/payments')}}">
+        <i class="icon-money menu-icon"></i>
+        <span class="menu-title">Payments</span>
+      </a>
+    </li>
+    @endcan
     @role('admin')
-
     <li class="nav-item has-submenu" id="users-menu">
       <a class="nav-link toggle-title">
         <i class="icon-head menu-icon"></i>
         <span class="menu-title">Users</span>
-         <i class="menu-arrow"></i>
+        <i class="menu-arrow"></i>
       </a>
       <ul class="sub-menu">
         <li class="nav-item">

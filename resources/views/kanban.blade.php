@@ -270,6 +270,8 @@
                 @endforeach
               </select>
             </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm mb-2">Type</label>
               <label class="inline-flex items-center mr-6">
@@ -279,15 +281,31 @@
                 <input type="radio" name="edit_type" value="bid" class="mr-2" disabled> Bid
               </label>
             </div>
+            <div>
+              <label class="block text-sm mb-1">Tech Manager (optional)</label>
+              <select id="edit_tech_manager_id" class="w-full rounded border px-3 py-2">
+                <option value="">-- Select Tech Manager --</option>
+                @foreach($techManagers as $tm)
+                <option value="{{ $tm->id }}">{{ $tm->name }}</option>
+                @endforeach
+              </select>
+            </div>
           </div>
-          <div>
-            <label class="block text-sm mb-1">Tech Manager (optional)</label>
-            <select id="edit_tech_manager_id" class="w-full rounded border px-3 py-2">
-              <option value="">-- Select Tech Manager --</option>
-              @foreach($techManagers as $tm)
-              <option value="{{ $tm->id }}">{{ $tm->name }}</option>
-              @endforeach
-            </select>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm mb-1">Budget</label>
+              <input id="edit_budget" type="number" class="w-full rounded border px-3 py-2">
+            </div>
+
+            <div>
+              <label class="block text-sm mb-1">Priority</label>
+              <select id="edit_priority" class="w-full rounded border px-3 py-2">
+                <option value="">-- Select Priority --</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
           </div>
         </div>
 
